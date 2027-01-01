@@ -1,64 +1,87 @@
 'use client';
 
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF, Center } from '@react-three/drei';
-import React, { useRef, useEffect, useState } from 'react';
+import { RefObject, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 export default function Model({
-    ref: containerRef,
-    rotation,
+    containerRef,
+    turn,
 }: {
-    ref: React.RefObject<HTMLDivElement>;
-    rotation?: [number, number, number];
+    containerRef: RefObject<HTMLDivElement | null>;
+    turn: number;
 }) {
-    const ref = useRef<THREE.Group>(null);
-    const { scene } = useGLTF('/model/cute_cyber_robot_character.glb'); // or your robot.glb
-    const [mouse, setMouse] = useState({ x: 0, y: 0 });
+    const group = useRef<THREE.Group>(null);
+    const { scene } = useGLTF('/model/cute_cyber_robot_character.glb');
+    const { invalidate } = useThree();
+    const target = useRef({ x: 0.06, y: -0.15 });
+    const reduced = useRef(false);
+    const baseRotation = useRef(0);
 
-    useFrame(() => {
-        if (ref.current) {
-            if (rotation) {
-                ref.current.rotation.x = rotation[0];
-                ref.current.rotation.y = rotation[1];
-                ref.current.rotation.z = rotation[2];
-            } else {
-                const targetRotationX = (mouse.y - 0.6) * 0.8;
-                const targetRotationY = (mouse.x - 1) * 1.2;
-
-                ref.current.rotation.x +=
-                    (targetRotationX - ref.current.rotation.x) * 0.1;
-                ref.current.rotation.y +=
-                    (targetRotationY - ref.current.rotation.y) * 0.1;
-            }
-        }
-    });
-
-    // Track mouse position relative to canvas
     useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            setMouse({
-                x: e.clientX / window.innerWidth,
-                y: e.clientY / window.innerHeight,
-            });
+        const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const updatePreference = () => {
+            reduced.current = media.matches;
+            invalidate();
         };
-
-        if (containerRef.current) {
-            containerRef.current.addEventListener('mousemove', handleMouseMove);
-        }
+        updatePreference();
+        media.addEventListener('change', updatePreference);
+        const element = containerRef.current;
+        const move = (event: PointerEvent) => {
+            if (reduced.current || event.pointerType !== 'mouse') return;
+            const rect = element!.getBoundingClientRect();
+            target.current = {
+                x:
+                    ((event.clientY - rect.top - rect.height / 2) /
+                        rect.height) *
+                    0.35,
+                y:
+                    baseRotation.current +
+                    ((event.clientX - rect.left - rect.width / 2) /
+                        rect.width) *
+                        0.8,
+            };
+            invalidate();
+        };
+        const reset = () => {
+            target.current = { x: 0.06, y: baseRotation.current - 0.15 };
+            invalidate();
+        };
+        element?.addEventListener('pointermove', move);
+        element?.addEventListener('pointerleave', reset);
         return () => {
-            if (containerRef.current) {
-                containerRef.current.removeEventListener(
-                    'mousemove',
-                    handleMouseMove,
-                );
-            }
+            media.removeEventListener('change', updatePreference);
+            element?.removeEventListener('pointermove', move);
+            element?.removeEventListener('pointerleave', reset);
         };
-    }, []);
+    }, [containerRef, invalidate]);
+
+    useEffect(() => {
+        baseRotation.current = turn * Math.PI * (reduced.current ? 0.5 : 2);
+        target.current.y = baseRotation.current - 0.15;
+        invalidate();
+    }, [turn, invalidate]);
+
+    useFrame((_, delta) => {
+        if (!group.current) return;
+        const current = group.current.rotation;
+        const amount = reduced.current
+            ? 1
+            : 1 - Math.exp(-5 * Math.min(delta, 0.05));
+        current.x = THREE.MathUtils.lerp(current.x, target.current.x, amount);
+        current.y = THREE.MathUtils.lerp(current.y, target.current.y, amount);
+        if (
+            Math.abs(current.y - target.current.y) +
+                Math.abs(current.x - target.current.x) >
+            0.001
+        )
+            invalidate();
+    });
 
     return (
         <Center>
-            <primitive ref={ref} object={scene} scale={1.5} />
+            <primitive ref={group} object={scene} scale={1.5} />
         </Center>
     );
 }

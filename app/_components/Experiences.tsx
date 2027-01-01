@@ -1,15 +1,12 @@
-'use client';
 import { MY_EXPERIENCE } from '@/lib/data';
 import AnimatedListSection from './AnimatedListSection';
 
-const Experiences = () => {
+export default function Experiences() {
     return (
         <AnimatedListSection
             id="my-experience"
-            title="My Experience"
+            title="Experience"
             items={MY_EXPERIENCE}
         />
     );
-};
-
-export default Experiences;
+}

@@ -1,37 +1,32 @@
 'use client';
-import React, { useEffect, useRef } from 'react';
 
-const ScrollProgressIndicator = () => {
-    const scrollBarRef = useRef<HTMLDivElement>(null);
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 
+export default function ScrollProgressIndicator() {
+    const bar = useRef<HTMLDivElement>(null);
+    const pathname = usePathname();
     useEffect(() => {
-        const handleScroll = () => {
-            if (scrollBarRef.current) {
-                const { scrollHeight, clientHeight } = document.documentElement;
-                const scrollableHeight = scrollHeight - clientHeight;
-                const scrollY = window.scrollY;
-                const scrollProgress = (scrollY / scrollableHeight) * 100;
-
-                scrollBarRef.current.style.transform = `translateY(-${
-                    100 - scrollProgress
-                }%)`;
-            }
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const height =
+                document.documentElement.scrollHeight - window.innerHeight;
+            if (bar.current)
+                bar.current.style.transform = `scaleX(${height > 0 ? Math.min(1, window.scrollY / height) : 0})`;
         };
-
-        handleScroll();
-
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    return (
-        <div className="fixed top-[50svh] right-[2%] -translate-y-1/2 w-1.5 h-[100px] rounded-full bg-background-light overflow-hidden">
-            <div
-                className="w-full bg-primary rounded-full h-full"
-                ref={scrollBarRef}
-            ></div>
-        </div>
-    );
-};
-
-export default ScrollProgressIndicator;
+        const onScroll = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+        const resize = new ResizeObserver(onScroll);
+        resize.observe(document.body);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        update();
+        return () => {
+            cancelAnimationFrame(frame);
+            resize.disconnect();
+            window.removeEventListener('scroll', onScroll);
+        };
+    }, [pathname]);
+    return <div className="reading-progress" ref={bar} aria-hidden="true" />;
+}

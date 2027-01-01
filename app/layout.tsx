@@ -1,67 +1,50 @@
 import type { Metadata } from 'next';
-import { Anton, Roboto_Flex, Caveat_Brush } from 'next/font/google';
-import { ReactLenis } from 'lenis/react';
-
-import 'lenis/dist/lenis.css';
+import { DM_Sans, Manrope } from 'next/font/google';
 import './globals.css';
 import Footer from '@/components/Footer';
-import ScrollProgressIndicator from '@/components/ScrollProgressIndicator';
-import ParticleBackground from '@/components/ParticleBackground';
 import Navbar from '@/components/Navbar';
-import CustomCursor from '@/components/CustomCursor';
-import Preloader from '../components/Preloader';
+import ScrollProgressIndicator from '@/components/ScrollProgressIndicator';
+import PageMotion from '@/components/PageMotion';
 
-const antonFont = Anton({
-    weight: '400',
-    style: 'normal',
+const headingFont = Manrope({
     subsets: ['latin'],
-    variable: '--font-anton',
+    variable: '--font-heading',
+    display: 'swap',
 });
-
-const robotoFlex = Roboto_Flex({
-    weight: ['100', '400', '500', '600', '700', '800'],
-    style: 'normal',
+const bodyFont = DM_Sans({
     subsets: ['latin'],
-    variable: '--font-roboto-flex',
-});
-
-const caveatBrush = Caveat_Brush({
-    weight: ['400'],
-    style: 'normal',
-    subsets: ['latin'],
-    variable: '--font-caveat-brush',
+    variable: '--font-body',
+    display: 'swap',
 });
 
 export const metadata: Metadata = {
-    title: 'Portfolio - Nemish Gorasiya',
-    description: 'Personal portfolio of Nemish Gorasiya',
+    title: {
+        default: 'Nemish Gorasiya — Software Engineer',
+        template: '%s | Nemish Gorasiya',
+    },
+    description:
+        'Software engineer and creative full stack developer. Explore Nemish Gorasiya’s work in web development, real-time collaboration, and AI-powered experiences.',
 };
 
 export default function RootLayout({
     children,
-}: Readonly<{
-    children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
     return (
         <html lang="en">
             <body
-                className={`${antonFont.variable} ${robotoFlex.variable} ${caveatBrush.variable} antialiased`}
+                className={`${headingFont.variable} ${bodyFont.variable} antialiased`}
             >
-                <ReactLenis
-                    root
-                    options={{
-                        lerp: 0.1,
-                        duration: 1.4,
-                    }}
-                >
-                    <Navbar />
-                    <main>{children}</main>
+                <a className="skip-link" href="#main-content">
+                    Skip to content
+                </a>
+                <Navbar />
+                <PageMotion>
+                    <main id="main-content" tabIndex={-1}>
+                        {children}
+                    </main>
                     <Footer />
-                    <CustomCursor />
-                    <Preloader />
-                    <ScrollProgressIndicator />
-                    <ParticleBackground />
-                </ReactLenis>
+                </PageMotion>
+                <ScrollProgressIndicator />
             </body>
         </html>
     );

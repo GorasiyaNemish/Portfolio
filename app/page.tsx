@@ -7,13 +7,13 @@ import Education from './_components/Education';
 
 export default function Home() {
     return (
-        <div>
+        <>
             <Banner />
+            <ProjectList />
             <AboutMe />
             <Skills />
             <Experiences />
-            <ProjectList />
             <Education />
-        </div>
+        </>
     );
 }

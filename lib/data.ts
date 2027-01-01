@@ -12,11 +12,11 @@ export const SOCIAL_LINKS = [
 export const MY_STACK = {
     frontend: [
         {
-            name: 'Javascript',
+            name: 'JavaScript',
             icon: '/logo/js.png',
         },
         {
-            name: 'Typescript',
+            name: 'TypeScript',
             icon: '/logo/ts.png',
         },
         {
@@ -44,7 +44,7 @@ export const MY_STACK = {
             icon: '/logo/gsap.png',
         },
         {
-            name: 'Frammer Motion',
+            name: 'Framer Motion',
             icon: '/logo/framer-motion.png',
         },
         {
@@ -90,7 +90,7 @@ export const MY_STACK = {
             icon: '/logo/git.png',
         },
         {
-            name: 'Gitlab',
+            name: 'GitLab',
             icon: '/logo/gitlab.svg',
         },
         {
