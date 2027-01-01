@@ -1,88 +1,59 @@
-'use client';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/all';
-import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-const AboutMe = () => {
-    const container = React.useRef<HTMLDivElement>(null);
-
-    useGSAP(
-        () => {
-            const tl = gsap.timeline({
-                scrollTrigger: {
-                    id: 'about-me-in',
-                    trigger: container.current,
-                    start: 'top 70%',
-                    end: 'bottom bottom',
-                    scrub: 0.5,
-                },
-            });
-
-            tl.from('.slide-up-and-fade', {
-                y: 150,
-                opacity: 0,
-                stagger: 0.05,
-            });
-        },
-        { scope: container },
-    );
-
-    useGSAP(
-        () => {
-            const tl = gsap.timeline({
-                scrollTrigger: {
-                    id: 'about-me-out',
-                    trigger: container.current,
-                    start: 'bottom 50%',
-                    end: 'bottom 10%',
-                    scrub: 0.5,
-                },
-            });
-
-            tl.to('.slide-up-and-fade', {
-                y: -150,
-                opacity: 0,
-                stagger: 0.02,
-            });
-        },
-        { scope: container },
-    );
-
+export default function AboutMe() {
     return (
-        <section className="pb-section" id="about-me">
-            <div className="container" ref={container}>
-                <h2 className="text-4xl md:text-6xl font-thin mb-20 slide-up-and-fade font-caveat-brush">
-                    Blending code, creativity and AI to craft smarter web
-                    experiences
-                </h2>
-
-                <p className="pb-3 border-b slide-up-and-fade" />
-
-                <div className="grid md:grid-cols-12 mt-9">
-                    <div className="md:col-span-5">
-                        <p className="text-5xl slide-up-and-fade">
-                            Hi, I&apos;m Nemish.
+        <section
+            className="section about-section"
+            id="about-me"
+            aria-labelledby="about-title"
+        >
+            <div className="shell about-layout">
+                <div className="about-aside">
+                    <p className="eyebrow">
+                        <span className="section-index">02</span>The person
+                        behind the code
+                    </p>
+                    <div className="about-monogram" aria-hidden="true">
+                        ng<span>↗</span>
+                    </div>
+                    <p className="mono">
+                        ENGINEER BY PROFESSION.
+                        <br />
+                        CREATIVE AT HEART.
+                    </p>
+                </div>
+                <div className="about-copy">
+                    <p className="about-intro" data-reveal="row">
+                        Hi, I&apos;m Nemish.
+                    </p>
+                    <h2 id="about-title" data-reveal="heading">
+                        Blending code,
+                        <br />
+                        creativity <span className="serif-accent">& AI.</span>
+                    </h2>
+                    <p className="about-lead" data-reveal="row">
+                        To craft smarter web experiences.
+                    </p>
+                    <div className="about-body" data-reveal="row">
+                        <p>
+                            As a software engineer, I craft digital experiences
+                            where design meets intelligence. By combining modern
+                            web technologies with AI-assisted workflows, I
+                            create interfaces that are not just responsive and
+                            performant—but adaptive, dynamic and future-ready.
+                        </p>
+                        <p>
+                            A full stack developer specializing in frontend,
+                            building high-performance, scalable, and responsive
+                            web solutions.
                         </p>
                     </div>
-                    <div className="md:col-span-7">
-                        <div className="text-lg text-muted-foreground max-w-[450px]">
-                            <p className="slide-up-and-fade">
-                                As a software engineer, I craft digital
-                                experiences where design meets intelligence. By
-                                combining modern web technologies with
-                                AI-assisted workflows, I create interfaces that
-                                are not just responsive and performant—but
-                                adaptive, dynamic and future-ready
-                            </p>
-                        </div>
-                    </div>
+                    <a className="text-link" href="#my-stack">
+                        A look inside my toolkit{' '}
+                        <ArrowUpRight size={17} aria-hidden="true" />
+                    </a>
                 </div>
             </div>
         </section>
     );
-};
-
-export default AboutMe;
+}

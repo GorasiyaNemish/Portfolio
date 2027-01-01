@@ -1,48 +1,38 @@
 import { ReactNode } from 'react';
-import { SectionFlower } from './icons';
 import { cn } from '@/lib/utils';
 
-interface Props {
-    icon?: ReactNode;
-    className?: string;
-    classNames?: {
-        container?: string;
-        title?: string;
-        icon?: string;
-    };
+type Props = {
     title: string;
-}
-
-const SectionTitle = ({ icon, title, className, classNames }: Props) => {
-    return (
-        <div
-            className={cn(
-                'flex items-center gap-4 mb-10',
-                className,
-                classNames?.container,
-            )}
-        >
-            {icon ? (
-                icon
-            ) : (
-                <SectionFlower
-                    width={25}
-                    className={cn(
-                        'animate-spin duration-7000',
-                        classNames?.icon,
-                    )}
-                />
-            )}
-            <h2
-                className={cn(
-                    'text-xl uppercase leading-none',
-                    classNames?.title,
-                )}
-            >
-                {title}
-            </h2>
-        </div>
-    );
+    eyebrow?: string;
+    number?: string;
+    description?: string;
+    children?: ReactNode;
+    className?: string;
 };
 
-export default SectionTitle;
+export default function SectionTitle({
+    title,
+    eyebrow,
+    number,
+    description,
+    children,
+    className,
+}: Props) {
+    return (
+        <div className={cn('section-heading', className)} data-reveal="heading">
+            <div>
+                {eyebrow && (
+                    <p className="eyebrow">
+                        <span className="section-index">{number}</span>
+                        {eyebrow}
+                    </p>
+                )}
+                <h2>{title}</h2>
+            </div>
+            {description && (
+                <p className="section-description">{description}</p>
+            )}
+            {children}
+        </div>
+    );
+}
